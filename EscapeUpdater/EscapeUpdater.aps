@@ -1,0 +1,18 @@
+        ÿÿ  ÿÿ                  T   $   H W B   ÿÿ               ?  E:\Programming\WinProjects\Escape\EscapeUpdater\EscapeUpdater.rc ?  $   H W B   ÿÿ?     0         !     ! resource.h   IDC_MYICON 2   IDD_EscapeUPDATER_DIALOG 102   IDD_ABOUTBOX 103    IDM_ABOUT 104   IDM_EXIT 105 	  IDI_EscapeUPDATER 107 
+  IDI_SMALL 108 
+  IDC_EscapeUPDATER 109   IDR_MAINFRAME 128 
+  IDC_STATIC -1   _APS_NO_MFC 1   _APS_NEXT_RESOURCE_VALUE 129   _APS_NEXT_COMMAND_VALUE 32771   _APS_NEXT_CONTROL_VALUE 1000   _APS_NEXT_SYMED_VALUE 110   !     !  ?       4  $   H W B   ÿÿ?     0         14 107 IDI_EscapeUPDATER E:\Programming\WinProjects\Escape\EscapeUpdater\EscapeUpdater.rc ! $ ÿÿ14 108 IDI_SMALL E:\Programming\WinProjects\Escape\EscapeUpdater\EscapeUpdater.rc # $ ÿÿ4 109 IDC_EscapeUPDATER E:\Programming\WinProjects\Escape\EscapeUpdater\EscapeUpdater.rc + IDM_EXIT i IDM_ABOUT h $ ÿÿDESIGNINFO GUIDELINES     $ ÿÿTEXTINCLUDE 1     $ ÿÿTEXTINCLUDE 2     $ ÿÿTEXTINCLUDE 3     $ ÿÿ16 1 VS_VERSION_INFO E:\Programming\WinProjects\Escape\EscapeUpdater\EscapeUpdater.rc o $ ÿÿ$ ÿÿ?   $   H W B   ÿÿ/    0        E : \ P r o g r a m m i n g \ W i n P r o j e c t s \ J i Y u T r a i n e r \ J i Y u T r a i n e r U p d a t e r \ r e s o u r c e . h     B   $   H W B   ÿÿ-    0       TEXTINCLUDE 1  TEXTINCLUDE 2  TEXTINCLUDE 3  16 1 VS_VERSION_INFO   ?  $   H W B   ÿÿ.    0        IDOK 1   VS_VERSION_INFO 1    _APS_NO_MFC 1    IDCANCEL 2   IDC_MYICON 2    IDABORT 3   IDRETRY 4   IDIGNORE 5   IDYES 6   IDNO 7   IDCLOSE 8   IDHELP 9   IDD_EscapeUPDATER_DIALOG 102    IDD_ABOUTBOX 103    _APS_NEXT_SYMED_VALUE 110    IDR_MAINFRAME 128    _APS_NEXT_RESOURCE_VALUE 129    _APS_NEXT_CONTROL_VALUE 1000    _APS_NEXT_COMMAND_VALUE 32771    IDC_STATIC -1     
+   4   T E X T I N C L U D E   ÿÿ     0         resource.h  ?   4   T E X T I N C L U D E   ÿÿ     0         #ifndef APSTUDIO_INVOKED
+#include "targetver.h"
+#endif
+#define APSTUDIO_HIDDEN_SYMBOLS
+#include "windows.h"
+#undef APSTUDIO_HIDDEN_SYMBOLS
+      4   T E X T I N C L U D E   ÿÿ     0         
+  ,      ÿÿ ÿÿ     0         ,4   V S _ V E R S I O N _ I N F O     ?ïþ      ?      ?                        ?   S t r i n g F i l e I n f o   h   0 8 0 4 0 4 b 0   4 
+  C o m p a n y N a m e     D r e a m f i s h   ^   F i l e D e s c r i p t i o n     J i Y u   T r a i n e r   U p d a t e   m o d u l e     : 
+  F i l e V e r s i o n     1 . 6 . 7 0 3 . 1 0 3 1     : 
+  I n t e r n a l N a m e   J i Y u T r a i . d l l     ? 5  L e g a l C o p y r i g h t   C o p y r i g h t   ?   2 0 1 9   B y   D r e a m F i s h   ,   A l l   r i g h t s   r e s e r v e d .     B 
+  O r i g i n a l F i l e n a m e   J i Y u T r a i . d l l     : 
+  P r o d u c t N a m e     J i Y u   T r a i n e r     4   P r o d u c t V e r s i o n   1 . 6 . 0 . 0   D    V a r F i l e I n f o     $    T r a n s l a t i o n     ??  $   H W B   ÿÿ                T   D   H W B   ÿÿ               ?  ?   H W B   ÿÿ?     0         4  t  H W B   ÿÿ?     0         ?   ?  H W B   ÿÿ/    0        B   |  H W B   ÿÿ-    0       ?  ?  H W B   ÿÿ.    0       
+   ?  T E X T I N C L U D E   ÿÿ     0         ?   ?  T E X T I N C L U D E   ÿÿ     0            ?  T E X T I N C L U D E   ÿÿ     0         ,  ?  ÿÿ ÿÿ     0         
