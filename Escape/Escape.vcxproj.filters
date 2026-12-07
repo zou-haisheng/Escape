@@ -192,7 +192,7 @@
     <Image Include="Escape.ico">
       <Filter>资源文件</Filter>
     </Image>
-    <Image Include="JiYuKillerLoader.ico">
+    <Image Include="EscapeLogo.ico">
       <Filter>资源文件</Filter>
     </Image>
     <Image Include="..\EscapeLogo.ico">

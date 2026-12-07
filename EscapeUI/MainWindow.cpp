@@ -3,6 +3,8 @@
 #include "UpdaterWindow.h"
 #include "ConfigWindow.h"
 #include "AttackWindow.h"
+#include "../Escape/License/LicenseService.h"
+#include "../Escape/License/EscapeUpdate.h"
 #include "resource.h"
 #include "../Escape/Escape.h"
 #include "../Escape/AppPublic.h"
@@ -147,6 +149,12 @@ sciter::value MainWindow::docunmentComplete()
 	tooltip_fast = root.get_element_by_id(L"tooltip_fast"); 
 	btn_protect_stat = root.get_element_by_id(L"btn_protect_stat");
 	status_protect = root.get_element_by_id(L"status_protect");
+	{
+		sciter::dom::element licenseEd = root.get_element_by_id(L"license_edition");
+		if (licenseEd) {
+			licenseEd.set_text(EscapeLicense::LicenseService::Instance().IsPro() ? L"授权版本：Pro 版" : L"授权版本：基础版");
+		}
+	}
 	
 	check_band_op = root.get_element_by_id(L"check_band_op");
 	check_probit_close_window = root.get_element_by_id(L"check_probit_close_window");
@@ -184,7 +192,7 @@ sciter::value MainWindow::exitClick()
 	return sciter::value::null();
 }
 sciter::value MainWindow::toGithub() {
-	SysHlp::OpenUrl(L"https://github.com/imengyu/Escape");
+	SysHlp::OpenUrl(L"https://github.com/Staredium/Escape");
 	return sciter::value::null();
 }
 
@@ -297,6 +305,14 @@ void MainWindow::OnWmUser(WPARAM wParam, LPARAM lParam)
 		TrackPopupMenu(hMenuTray, TPM_RIGHTBUTTON, pt.x - 177, pt.y, NULL, _hWnd, NULL);//显示菜单并获取选项ID  
 	}
 }
+static bool IsProCommand(const std::wstring& cmd)
+{
+	return cmd == L"killst" || cmd == L"rerunst" || cmd == L"kill" || cmd == L"findps" ||
+		cmd == L"ss" || cmd == L"sss" || cmd == L"ssr" || cmd == L"sst" ||
+		cmd == L"ssss" || cmd == L"sssr" || cmd == L"ckend" ||
+		cmd == L"unloaddrv" || cmd == L"floaddrv" || cmd == L"fuljydrv" ||
+		cmd == L"jypasswd" || cmd == L"attack" || cmd == L"unload_netfilter" || cmd == L"uj";
+}
 void MainWindow::OnRunCmd(LPCWSTR cmd)
 {
 	wstring cmdx(cmd);
@@ -307,6 +323,11 @@ void MainWindow::OnRunCmd(LPCWSTR cmd)
 		SplitString(cmdx, cmds, L" ");
 		int len = cmds.size();
 		wstring cmd = (cmds)[0];
+		if (IsProCommand(cmd) && !EscapeLicense::LicenseService::Instance().IsPro()) {
+			ShowFastMessage(L"需要 Pro 版授权", L"该功能需要 Pro 版，当前为基础版（仅支持阻止极域全屏）。");
+			input_cmd.set_value(sciter::value(L""));
+			return;
+		}
 		if (cmd == L"killst") {
 			if (currentWorker->Kill())
 				currentLogger->Log(L"已成功结束极域进程");
@@ -565,15 +586,12 @@ bool MainWindow::on_event(HELEMENT he, HELEMENT target, BEHAVIOR_EVENTS type, UI
 		}
 		else if (ele.get_attribute("id") == L"link_checkupdate") {
 			ShowFastTip(L"正在检查更新... ");
-			if (JUpdater_CheckInternet()) {
-				int updateStatus = JUpdater_CheckUpdate(true);
-				CloseFastTip();
-				if (updateStatus == UPDATE_STATUS_LATEST)  ShowUpdateMessage(L"您的 Escape 是最新版本", L"您的 Escape 是最新的版本！时常更新是个好习惯，可以给你带来更好的软件使用体验");
-				else if (updateStatus == UPDATE_STATUS_HAS_UPDATE) GetUpdateInfo();
-				else if (updateStatus == UPDATE_STATUS_COULD_NOT_CONNECT) ShowUpdateMessage(L"更新失败",  L"检查更新失败，请检查您的网络连接？");
-				else if (updateStatus == UPDATE_STATUS_NOT_SUPPORT) ShowUpdateMessage(L"更新服务器返回了错误的结果", L"(⊙o⊙)？糟糕，更新服务器出了一点故障，请你稍后再试");
-			}
-			else ShowFastTip(L"检查更新失败，请检查您的网络连接？");
+			EscapeUpdate::UpdateInfo ui;
+			EscapeUpdate::Status us = EscapeUpdate::CheckForUpdate(ui);
+			CloseFastTip();
+			if (us == EscapeUpdate::Status::UpToDate) ShowUpdateMessage(L"您的 Escape 是最新版本", L"您的 Escape 是最新的版本！时常更新是个好习惯，可以给你带来更好的软件使用体验");
+			else if (us == EscapeUpdate::Status::UpdateAvailable) GetUpdateInfo();
+			else ShowUpdateMessage(L"更新失败", EscapeUpdate::Describe(us).c_str());
 		}
 		else if (ele.get_attribute("id") == L"link_runcmd") {
 			sciter::value cmdsx(input_cmd.get_value());
@@ -777,10 +795,9 @@ void MainWindow::CloseCmdsTip() {
 	root.call_function("close_cmds_tip");
 }
 void MainWindow::GetUpdateInfo() {
-	CHAR newUpdateMessage[256];
-	if (JUpdater_GetUpdateNew(newUpdateMessage, 256))
-		update_message_text.set_html((UCHAR*)newUpdateMessage, strlen(newUpdateMessage));
-	update_message_newver.set_text(JUpdater_GetUpdateNewVer());
+	const EscapeUpdate::UpdateInfo& ui = EscapeUpdate::LastUpdate();
+	update_message_newver.set_text((std::wstring(L"新版本 v") + ui.version).c_str());
+	update_message_text.set_text(ui.description.c_str());
 	update_message.set_attribute("class", L"window-extend-area upper with-mask shown");
 }
 
@@ -870,7 +887,8 @@ void MainWindow::ResetSettings()
 VOID WINAPI MainWindow::UpdateThread(LPVOID lpFiberParameter)
 {
 	MainWindow* self = (MainWindow*)lpFiberParameter;
-	if (JUpdater_CheckInternet() && JUpdater_CheckUpdate(false) == UPDATE_STATUS_HAS_UPDATE)
+	EscapeUpdate::UpdateInfo ui;
+	if (EscapeUpdate::CheckForUpdate(ui) == EscapeUpdate::Status::UpdateAvailable)
 		self->GetUpdateInfo();
 }
 

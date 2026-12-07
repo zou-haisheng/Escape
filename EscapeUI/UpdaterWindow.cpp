@@ -3,11 +3,36 @@
 #include "MainWindow.h"
 #include "resource.h"
 #include "../EscapeUpdater/EscapeUpdater.h"
+#include "../Escape/License/EscapeUpdate.h"
+#include "../Escape/TrainerWorker.h"
+#include "../Escape/SysHlp.h"
 #include "../Escape/Escape.h"
 #include "EscapeUI.h"
 
 extern int screenWidth, screenHeight;
 extern MainWindow *currentMainWindow;
+
+#define WM_APP_UPDATE_DONE (WM_APP + 20)
+
+static volatile LONG g_dlPercent = 0;
+static std::wstring g_dlDest;
+
+static void ProgressSt(int percent, void*) {
+	InterlockedExchange(&g_dlPercent, percent);
+}
+
+static DWORD WINAPI UpdateDownloadThreadSt(LPVOID p) {
+	UpdaterWindow* self = (UpdaterWindow*)p;
+	wchar_t tmp[MAX_PATH];
+	GetTempPathW(MAX_PATH, tmp);
+	std::wstring dir = std::wstring(tmp) + L"Escape\\update\\";
+	CreateDirectoryW(dir.c_str(), nullptr);
+	g_dlDest = dir + EscapeUpdate::LastUpdate().filename;
+	InterlockedExchange(&g_dlPercent, 0);
+	EscapeUpdate::Status st = EscapeUpdate::DownloadUpdate(EscapeUpdate::LastUpdate(), g_dlDest, ProgressSt, nullptr);
+	PostMessageW(self->_hWnd, WM_APP_UPDATE_DONE, (WPARAM)(INT_PTR)(int)st, 0);
+	return 0;
+}
 
 UpdaterWindow::UpdaterWindow(HWND parentHWnd) : CommonWindow(parentHWnd, 430, 220, L"sciter-jytrainer-update-window", L"Escape Update Window", IDR_HTML_UPDATER)
 {
@@ -76,8 +101,26 @@ LRESULT UpdaterWindow::onWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM 
 	}
 	case WM_TIMER: {
 		if (wParam == 12) {
+			updateProgressPrect = std::to_wstring((int)g_dlPercent) + L"%";
 			progress.set_style_attribute("width", updateProgressPrect.c_str());
 			progress_value.set_text(updateProgressPrect.c_str());
+		}
+		break;
+	}
+	case WM_APP_UPDATE_DONE: {
+		int st = (int)wParam;
+		if (st == (int)EscapeUpdate::Status::Downloaded) {
+			progress_text.set_text(L"更新下载完成！");
+			if (currentApp->GetTrainerWorker())
+				currentApp->GetTrainerWorker()->RunOperation(TrainerWorkerOpForceUnLoadVirus);
+			if (SysHlp::RunApplicationPriviledge(g_dlDest.c_str(), currentApp->MakeFromSourceArg(L"-install-full")) && GetLastError() == ERROR_CANCELLED)
+				MessageBox(_hWnd, L"您取消了更新", L"", MB_ICONEXCLAMATION);
+			SendMessage(_hWnd, WM_COMMAND, IDC_UPDATE_CLOSE, NULL);
+		}
+		else {
+			progress_text.set_text(L"更新下载失败！");
+			MessageBox(_hWnd, EscapeUpdate::Describe((EscapeUpdate::Status)st).c_str(), L"Escape - 更新错误", MB_ICONEXCLAMATION);
+			SendMessage(_hWnd, WM_COMMAND, IDC_UPDATE_CLOSE, NULL);
 		}
 		break;
 	}
@@ -92,11 +135,10 @@ LRESULT UpdaterWindow::onWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM 
 
 void UpdaterWindow::OnCancel()
 {
-	if (JUpdater_Updatering()) {
+	if (EscapeUpdate::IsDownloading()) {
 		if (MessageBox(_hWnd, L"正在下载更新，您是否确定要取消升级？", L"提示", MB_ICONINFORMATION | MB_YESNO) == IDYES)
 		{
-			if (JUpdater_CancelDownLoadUpdateFile())
-				MessageBox(_hWnd, L"更新已取消", L"提示", MB_ICONINFORMATION);
+			EscapeUpdate::CancelDownload();
 			Close();
 		}
 	}
@@ -106,36 +148,6 @@ void UpdaterWindow::OnCancel()
 }
 void UpdaterWindow::OnFirstShow()
 {
-	JUpdater_DownLoadUpdateFile(UpdateDownloadCallback, (LPARAM)this);
+	CloseHandle(CreateThread(nullptr, 0, UpdateDownloadThreadSt, this, 0, nullptr));
 }
-void UpdaterWindow::UpdateDownloadCallback(LPCWSTR precent, LPARAM lParam, int status)
-{
-	UpdaterWindow*ptr = (UpdaterWindow*)lParam;
-	ptr->OnUpdateDownloadCallback(precent, status);
-}
-void UpdaterWindow::OnUpdateDownloadCallback(LPCWSTR precent, int status)
-{
-	if (status == UPDATE_STATUS_COULD_NOT_CONNECT) {
-		progress_text.set_text(L"更新下载失败！");
-		MessageBox(_hWnd, L"无法连接至更新服务器", L"Escape - 更新错误", MB_ICONEXCLAMATION);
-		SendMessage(_hWnd, WM_COMMAND, IDC_UPDATE_CLOSE, NULL);
-	}
-	else if (status == UPDATE_STATUS_COULD_NOT_CREATE_FILE) {
-		progress_text.set_text(L"更新安装失败！");
-		MessageBox(_hWnd, L"无法写入更新文件，您可以尝试使用管理员身份运行本程序", L"Escape - 更新错误", MB_ICONEXCLAMATION);
-		SendMessage(_hWnd, WM_COMMAND, IDC_UPDATE_CLOSE, NULL);
-	}
-	else if (status == UPDATE_STATUS_DWONLAODING) {
-		if (!setDt1) {
-			progress_text.set_text(L"正在下载更新：");
-			setDt1 = true;
-		}
-		updateProgressPrect = precent;
-	}
-	else if (status == UPDATE_STATUS_FINISHED) {
-		progress_text.set_text(L"更新下载完成！");
-		SendMessage(_hWnd, WM_COMMAND, IDC_UPDATE_CLOSE, NULL);
-		if (JUpdater_RunInstallion())
-			SendMessage(currentMainWindow->get_hwnd(), WM_COMMAND, IDC_UPDATE_CLOSE, NULL);
-	}
-}
+

@@ -138,6 +138,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;CINTERFACE;JTEXPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(SolutionDir)third_party\KeygenSDK-src\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -147,7 +148,8 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
-      <AdditionalDependencies>Ntdll.lib;Iphlpapi.lib;Mpr.lib;Ws2_32.lib;ComCtl32.lib;ws2_32.lib;Wininet.lib;wldap32.lib;EscapeUI.lib;EscapeUpdater.lib;Dbghelp.lib;Shlwapi.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>D:\Project\Escape\build\keygensdk-static\Release;D:\Project\Escape\build\openssl-static\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>Ntdll.lib;Iphlpapi.lib;Mpr.lib;Ws2_32.lib;ComCtl32.lib;ws2_32.lib;Wininet.lib;wldap32.lib;EscapeUI.lib;EscapeUpdater.lib;Dbghelp.lib;Shlwapi.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;KeygenSDK.lib;libcrypto.lib;crypt32.lib;bcrypt.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ModuleDefinitionFile>
       </ModuleDefinitionFile>
     </Link>
@@ -183,6 +185,8 @@
     <ClInclude Include="DriverLoader.h" />
     <ClInclude Include="Escape.h" />
     <ClInclude Include="App.h" />
+    <ClInclude Include="License\LicenseService.h" />
+    <ClInclude Include="License\EscapeUpdate.h" />
     <ClInclude Include="JyUdpAttack.h" />
     <ClInclude Include="KernelUtils.h" />
     <ClInclude Include="Logger.h" />
@@ -212,6 +216,8 @@
     <ClCompile Include="DriverLoader.cpp" />
     <ClCompile Include="Escape.cpp" />
     <ClCompile Include="App.cpp" />
+    <ClCompile Include="License\LicenseService.cpp" />
+    <ClCompile Include="License\EscapeUpdate.cpp" />
     <ClCompile Include="JyUdpAttack.cpp" />
     <ClCompile Include="KernelUtils.cpp" />
     <ClCompile Include="Logger.cpp" />
@@ -243,7 +249,7 @@
   </ItemGroup>
   <ItemGroup>
     <Image Include="..\EscapeLogo.ico" />
-    <Image Include="JiYuKillerLoader.ico" />
+    <Image Include="EscapeLogo.ico" />
     <Image Include="Escape.ico" />
     <Image Include="small.ico" />
   </ItemGroup>

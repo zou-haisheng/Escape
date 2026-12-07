@@ -1,5 +1,5 @@
 ﻿
-// JiYuKillerVirus.cpp : 定义 DLL 应用程序的导出函数。
+// EscapeHooks.cpp : 定义 DLL 应用程序的导出函数。
 //
 
 #include "stdafx.h"
@@ -938,7 +938,7 @@ void VLoadOpWhiteList() {
 	WCHAR mainWhiteListPath[MAX_PATH];
 	wcscpy_s(mainWhiteListPath, mainFullPath);
 	PathRemoveFileSpec(mainWhiteListPath);
-	wcscat_s(mainWhiteListPath, L"\\JiYuKillerOpWhiteList.txt");
+	wcscat_s(mainWhiteListPath, L"\\EscapeOpWhiteList.txt");
 
 	if (PathFileExists(mainWhiteListPath)) {
 		FILE * fp;
@@ -1389,7 +1389,7 @@ BOOL WINAPI hkExitWindowsEx(UINT uFlags, DWORD dwReason) {
 	else if ((uFlags & EWX_LOGOFF) == EWX_LOGOFF) op = L"注销您的计算机";
 	wchar_t str[37];
 	swprintf_s(str, L"极域电子教室试图%s，是否允许极域继续操作？", op);
-	if (MessageBox(NULL, str, L"JiYu Killer 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDYES) 
+	if (MessageBox(NULL, str, L"Escape 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDYES) 
 		return faExitWindowsEx(uFlags, dwReason);
 	SetLastError(ERROR_ACCESS_DENIED);
 	return FALSE;
@@ -1429,7 +1429,7 @@ BOOL WINAPI hkCreateProcessW(LPCWSTR lpApplicationName, LPWSTR lpCommandLine, LP
 
 	LPCWSTR lowStr = StringHlp::StrLoW(exePath);
 	if (StringHlp::StrContainsW(lowStr, L"shutdown.exe", NULL)) {
-		if (MessageBox(NULL, L"极域电子教室试图关机或重启，是否允许极域继续操作？", L"JiYu Killer 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDNO) canContinue = false;
+		if (MessageBox(NULL, L"极域电子教室试图关机或重启，是否允许极域继续操作？", L"Escape 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDNO) canContinue = false;
 	} 
 	else if (StringHlp::StrContainsW(lowStr, L"Escape.exe", NULL) 
 		|| StringHlp::StrContainsW(lowStr, L"explorer", NULL)
@@ -1463,7 +1463,7 @@ BOOL WINAPI hkCreateProcessA(LPCSTR lpApplicationName, LPSTR lpCommandLine, LPSE
 	LPCWSTR lowStrW = StringHlp::AnsiToUnicode(lowStr);
 
 	if (StringHlp::StrContainsA(lowStr, "shutdown.exe", NULL)) {
-		if (MessageBox(NULL, L"极域电子教室试图关机或重启，是否允许极域继续操作？", L"JiYu Killer 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDNO) canContinue = false;
+		if (MessageBox(NULL, L"极域电子教室试图关机或重启，是否允许极域继续操作？", L"Escape 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDNO) canContinue = false;
 	}
 	else if (StringHlp::StrContainsA(lowStr, "Escape.exe", NULL)
 		|| StringHlp::StrContainsA(lowStr, "explorer", NULL)
@@ -1490,7 +1490,7 @@ UINT WINAPI hkWinExec(LPCSTR lpCmdLine, UINT uCmdShow) {
 	LPCWSTR uniStr = StringHlp::AnsiToUnicode(lpCmdLine);
 	LPCWSTR lowStr = StringHlp::StrLoW(uniStr);
 	if (StringHlp::StrContainsW(lowStr, L"shutdown.exe", NULL)) {
-		if (MessageBox(NULL, L"极域电子教室试图关机或重启，是否允许极域继续操作？", L"JiYu Killer 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDNO) canContinue = false;
+		if (MessageBox(NULL, L"极域电子教室试图关机或重启，是否允许极域继续操作？", L"Escape 防护警告", MB_ICONEXCLAMATION | MB_YESNO) == IDNO) canContinue = false;
 	}
 	else if (StringHlp::StrContainsW(lowStr, L"Escape.exe", NULL)
 		|| StringHlp::StrContainsW(lowStr, L"explorer", NULL)

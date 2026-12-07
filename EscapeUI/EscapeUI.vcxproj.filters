@@ -93,7 +93,7 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\Escape\JiYuKillerLoader.ico">
+    <Image Include="..\Escape\EscapeLogo.ico">
       <Filter>资源文件</Filter>
     </Image>
     <Image Include="res\bg-shadow.png">

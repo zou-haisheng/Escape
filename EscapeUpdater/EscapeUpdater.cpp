@@ -1,4 +1,4 @@
-ï»¿// EscapeUpdater.cpp : å®šä¹‰åº”ç”¨ç¨‹åºçš„å…¥å£ç‚¹ã€‚
+// EscapeUpdater.cpp : ¶¨ÒåÓ¦ÓÃ³ÌĞòµÄÈë¿Úµã¡£
 //
 
 #include "stdafx.h"
@@ -14,7 +14,7 @@
 
 using namespace std;
 
-#define UPDATE_HOST "http://imengyu.top/services/update/Escape/" 
+#define UPDATE_HOST "https://staredium.online/services/update/Escape/" 
 //#define UPDATE_HOST "http://localhost/Escape/" 
 
 JTApp* appCurrent = nullptr;
@@ -50,7 +50,7 @@ int CheckServerForUpdateInfo(bool byUser) {
 	string getResponseStr;
 	auto res = curl_get_req(getUrlStr, getResponseStr);
 	if (res != CURLE_OK) {
-		appLogger->LogError(L"æ£€æµ‹æ›´æ–°é”™è¯¯ï¼šcurl_easy_perform() failed:  %S", curl_easy_strerror(res));
+		appLogger->LogError(L"¼ì²â¸üĞÂ´íÎó£ºcurl_easy_perform() failed:  %S", curl_easy_strerror(res));
 		return UPDATE_STATUS_COULD_NOT_CONNECT;
 	}
 	else {
@@ -60,7 +60,7 @@ int CheckServerForUpdateInfo(bool byUser) {
 			return UPDATE_STATUS_LATEST;
 		}
 		else {
-			appLogger->LogError(L"æ£€æµ‹æ›´æ–°é”™è¯¯ï¼šupdate service return bad result :  %S", getResponseStr.c_str());
+			appLogger->LogError(L"¼ì²â¸üĞÂ´íÎó£ºupdate service return bad result :  %S", getResponseStr.c_str());
 			return UPDATE_STATUS_NOT_SUPPORT;
 		}
 	}
@@ -72,7 +72,7 @@ BOOL CheckServerForUpdateNew(LPCSTR buffer, size_t maxCount) {
 	string getResponseStr;
 	auto res = curl_get_req(getUrlStr, getResponseStr);
 	if (res != CURLE_OK) {
-		appLogger->LogError(L"è·å–æ›´æ–°å†…å®¹é”™è¯¯ï¼šcurl_easy_perform() failed:  %S", curl_easy_strerror(res));
+		appLogger->LogError(L"»ñÈ¡¸üĞÂÄÚÈİ´íÎó£ºcurl_easy_perform() failed:  %S", curl_easy_strerror(res));
 		return FALSE;
 	}
 	else {
@@ -85,7 +85,7 @@ BOOL CheckServerForUpdateVer() {
 	string getResponseStr;
 	auto res = curl_get_req(getUrlStr, getResponseStr);
 	if (res != CURLE_OK) {
-		appLogger->LogError(L"è·å–æ›´æ–°å†…å®¹é”™è¯¯ï¼šcurl_easy_perform() failed:  %S", curl_easy_strerror(res));
+		appLogger->LogError(L"»ñÈ¡¸üĞÂÄÚÈİ´íÎó£ºcurl_easy_perform() failed:  %S", curl_easy_strerror(res));
 		return FALSE;
 	}
 	else {
@@ -105,7 +105,7 @@ bool CheckLastUpdateDate(LPCWSTR iniPath) {
 		GetPrivateProfileString(L"JTSettings", L"LastCheckUpdateTime", L"00/00", w, 32, iniPath);
 		GetPrivateProfileString(L"JTSettings", L"AlwaysCheckUpdate", L"FALSE", w2, 32, iniPath);
 
-		time_t tt = time(NULL);//è¿™å¥è¿”å›çš„åªæ˜¯ä¸€ä¸ªæ—¶é—´cuo
+		time_t tt = time(NULL);//Õâ¾ä·µ»ØµÄÖ»ÊÇÒ»¸öÊ±¼äcuo
 		tm t;
 		localtime_s(&t, &tt);
 		swprintf_s(wnow, L"%00d/%00d", t.tm_mon + 1, t.tm_mday);
@@ -143,7 +143,7 @@ UPEXPORT_CFUNC(BOOL) JUpdater_DownLoadUpdateFile(UpdateDownloadCallback callBack
 	string getResponseStr;
 	auto res = curl_get_req(getUrlStr, getResponseStr);
 	if (res != CURLE_OK) {
-		appLogger->LogError(L"è·å–æ›´æ–°é”™è¯¯ : curl_easy_perform() failed:  %S", curl_easy_strerror(res));
+		appLogger->LogError(L"»ñÈ¡¸üĞÂ´íÎó : curl_easy_perform() failed:  %S", curl_easy_strerror(res));
 		callBack(0, callBackLparam, UPDATE_STATUS_COULD_NOT_CONNECT);
 	}
 	else if (getResponseStr != "")
@@ -153,7 +153,7 @@ UPEXPORT_CFUNC(BOOL) JUpdater_DownLoadUpdateFile(UpdateDownloadCallback callBack
 		return true;
 	}
 	else {
-		appLogger->LogError(L"è·å–æ›´æ–°é”™è¯¯ï¼Œç©ºè¿”å›å€¼");
+		appLogger->LogError(L"»ñÈ¡¸üĞÂ´íÎó£¬¿Õ·µ»ØÖµ");
 		callBack(0, callBackLparam, UPDATE_STATUS_COULD_NOT_CONNECT);
 	}
 
@@ -188,12 +188,12 @@ UPEXPORT_CFUNC(BOOL) JUpdater_CancelDownLoadUpdateFile()
 UPEXPORT_CFUNC(BOOL) JUpdater_RunInstallion()
 {
 	if (Path::Exists(updateFilePath)) {
-		//å¼ºåˆ¶å¸è½½å·²æ³¨å…¥çš„ç—…æ¯’
+		//Ç¿ÖÆĞ¶ÔØÒÑ×¢ÈëµÄ²¡¶¾
 		if(appCurrent->GetTrainerWorker())
 			appCurrent->GetTrainerWorker()->RunOperation(TrainerWorkerOpForceUnLoadVirus);
-		//è¿è¡Œæ›´æ–°
+		//ÔËĞĞ¸üĞÂ
 		if (SysHlp::RunApplicationPriviledge(updateFilePath, appCurrent->MakeFromSourceArg(L"-install-full")) && GetLastError() == ERROR_CANCELLED) {
-			MessageBox(nullptr, L"æ‚¨å–æ¶ˆäº†æ›´æ–°", L"", MB_ICONEXCLAMATION);
+			MessageBox(nullptr, L"ÄúÈ¡ÏûÁË¸üĞÂ", L"", MB_ICONEXCLAMATION);
 			return FALSE;
 		}else return TRUE;
 	}
@@ -218,7 +218,7 @@ DWORD WINAPI UpdateDownloadThread(LPVOID lpThreadParameter)
 
 		errno_t err = _wfopen_s(&updateFile, updateFilePath, L"wb");
 		if (!updateFile) {
-			appLogger->LogError(L"åˆ›å»ºæ›´æ–°æ–‡ä»¶é”™è¯¯ : fopen:  %d", err);
+			appLogger->LogError(L"´´½¨¸üĞÂÎÄ¼ş´íÎó : fopen:  %d", err);
 			
 			callBack(0, callBackLparam, UPDATE_STATUS_COULD_NOT_CREATE_FILE);
 
@@ -243,7 +243,7 @@ DWORD WINAPI UpdateDownloadThread(LPVOID lpThreadParameter)
 		res = curl_easy_perform(curl);
 		if (res != CURLE_OK)
 		{
-			appLogger->LogError(L"ä¸‹è½½æ›´æ–°æ–‡ä»¶é”™è¯¯ %s å¤±è´¥ :  %S", url, curl_easy_strerror(res));
+			appLogger->LogError(L"ÏÂÔØ¸üĞÂÎÄ¼ş´íÎó %s Ê§°Ü :  %S", url, curl_easy_strerror(res));
 
 			callBack(0, callBackLparam, UPDATE_STATUS_COULD_NOT_CONNECT);
 
@@ -256,7 +256,7 @@ DWORD WINAPI UpdateDownloadThread(LPVOID lpThreadParameter)
 		fclose(updateFile);
 	}
 	else {
-		appLogger->LogError(L"ä¸‹è½½æ›´æ–°æ–‡ä»¶é”™è¯¯ : curl failed ");
+		appLogger->LogError(L"ÏÂÔØ¸üĞÂÎÄ¼ş´íÎó : curl failed ");
 		callBack(0, callBackLparam, UPDATE_STATUS_NOT_SUPPORT);
 		updateing = false;
 	}

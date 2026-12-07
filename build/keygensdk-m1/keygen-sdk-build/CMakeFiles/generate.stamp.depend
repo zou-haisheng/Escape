@@ -1,0 +1,15 @@
+# CMake generation dependency list for this directory.
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/BasicConfigVersion-SameMajorVersion.cmake.in
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/CMakePackageConfigHelpers.cmake
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/FindOpenSSL.cmake
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/FindPackageHandleStandardArgs.cmake
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/FindPackageMessage.cmake
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/GNUInstallDirs.cmake
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/SelectLibraryConfigurations.cmake
+C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/WriteBasicConfigVersionFile.cmake
+C:/Users/19697/Documents/KeygenSDK/KeygenSDK/build-vs-x86/vcpkg_installed/x86-windows/share/nlohmann_json/nlohmann_jsonConfig.cmake
+C:/Users/19697/Documents/KeygenSDK/KeygenSDK/build-vs-x86/vcpkg_installed/x86-windows/share/nlohmann_json/nlohmann_jsonConfigVersion.cmake
+C:/Users/19697/Documents/KeygenSDK/KeygenSDK/build-vs-x86/vcpkg_installed/x86-windows/share/nlohmann_json/nlohmann_jsonTargets.cmake
+C:/Users/19697/Documents/KeygenSDK/KeygenSDK/build-vs-x86/vcpkg_installed/x86-windows/share/openssl/vcpkg-cmake-wrapper.cmake
+D:/Project/Escape/third_party/KeygenSDK-src/CMakeLists.txt
+D:/Project/Escape/third_party/KeygenSDK-src/cmake/KeygenSDKConfig.cmake.in

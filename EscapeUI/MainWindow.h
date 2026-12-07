@@ -2,7 +2,7 @@
 #include "stdafx.h"
 
 #define MAIN_WND_CLS_NAME L"EscapeWindow"
-#define MAIN_WND_NAME L"JiYu Trainer Main Window"
+#define MAIN_WND_NAME L"Escape Main Window"
 
 #ifdef EscapeUI_EXPORTS
 

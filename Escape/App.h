@@ -17,6 +17,7 @@ extern "C" int EscapeUICommonEntry(int i);
 #define APP_FAIL_PIRACY_VERSION -3
 #define APP_FAIL_INSTALL -6
 #define APP_FAIL_ALEDAY_RUN -5
+#define APP_FAIL_LICENSE -7
 
 typedef INT_PTR(WINAPI *fnDialogBoxParamW)(HINSTANCE hInstance, LPCWSTR lpTemplateName, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam);
 extern "C" int WINAPI MessageBoxTimeoutW(IN HWND hWnd, IN LPCWSTR lpText, IN LPCWSTR lpCaption, IN UINT uType, IN WORD wLanguageId, IN DWORD dwMilliseconds);
@@ -151,6 +152,7 @@ private:
 	void EnableVisualStyles();
 
 	bool CheckAppCorrectness();
+	bool CheckLicenseAllowed();
 	int RunCheckRunningApp();
 	bool RunArgeementDialog();
 
@@ -164,6 +166,7 @@ private:
 
 	static INT_PTR CALLBACK AVTipWndProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 	static INT_PTR CALLBACK ArgeementWndProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
+	static INT_PTR CALLBACK ActivationWndProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 };
 
 

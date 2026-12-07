@@ -210,7 +210,7 @@
     <Image Include="..\EscapeBug.ico" />
     <Image Include="..\EscapeLogo.ico" />
     <Image Include="..\EscapeWarn.ico" />
-    <Image Include="..\Escape\JiYuKillerLoader.ico" />
+    <Image Include="..\Escape\EscapeLogo.ico" />
     <Image Include="res\bg-area.png" />
     <Image Include="res\bg-main-state.png" />
     <Image Include="res\bg-shadow.png" />

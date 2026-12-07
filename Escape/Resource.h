@@ -4,6 +4,7 @@
 //
 #define IDD_DIALOG_ARGEEMENT            104
 #define IDD_DIALOG_AVTIP             105
+#define IDD_DIALOG_ACTIVATION        106
 #define IDR_DLL_DRIVER                  130
 #define IDR_DLL_HOOKS                   131
 #define IDR_DLL_SCITER                  134
@@ -12,6 +13,11 @@
 #define IDC_STATIC_RED                  32770
 #define IDC_CHECK_DONOT_SHOW_AGAIN      1024
 #define IDC_MESSAGE                     1025
+#define IDC_EDIT_KEY                    1001
+#define IDC_STATIC_HWID                 1002
+#define IDC_STATIC_STATUS               1003
+#define IDC_BTN_ACTIVATE                1004
+#define IDC_BTN_DEACTIVATE              1005
 #define IDC_STATIC                      -1
 
 // Next default values for new objects

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="D:\Project\Escape\build\keygensdk-m1\CMakeFiles\8987f9be7d083ac8b39f033c6d592dc7\INSTALL_force.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{782667C4-D161-3986-AD27-6C6FFE03CCD8}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

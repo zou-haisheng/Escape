@@ -47,6 +47,13 @@
 #define IDC_CHECK_INI_17                1027
 #define IDC_HOTKEY_FK                   1028
 #define IDC_HOTKEY_SHOWHIDE             1029
+#define IDD_SETTINGS_LICENSE            151
+#define IDC_LICENSE_ID                  1030
+#define IDC_LICENSE_EXPIRY              1031
+#define IDC_LICENSE_TTL                 1032
+#define IDC_LICENSE_FINGERPRINT         1033
+#define IDC_BTN_LICENSE_COPY            1034
+#define IDC_BTN_LICENSE_DEACTIVATE      1035
 #define IDM_HELP                        32774
 #define IDM_EXIT                        32775
 #define IDM_SHOWMAIN                    32776

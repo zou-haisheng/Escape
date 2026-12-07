@@ -3,6 +3,7 @@
 #include "../Escape/AppPublic.h"
 #include "../Escape/StringHlp.h"
 #include "resource.h"
+#include "../Escape/License/LicenseService.h"
 #include <CommCtrl.h>
 #include <windowsx.h>
 
@@ -13,6 +14,7 @@ SettingHlp *currentSettings;
 HWND hTab = NULL;
 HWND hTabMore = NULL;
 HWND hTabDebug = NULL;
+HWND hTabLicense = NULL;
 
 VOID ShowMoreSettings(HWND hWndMain)
 {
@@ -21,6 +23,17 @@ VOID ShowMoreSettings(HWND hWndMain)
 	DialogBox(currentApp->GetInstance() , MAKEINTRESOURCE(IDD_SETTINGS), GetDesktopWindow(), SettingsDlgFunc);
 }
 
+void RefreshLicensePage(HWND hPage) {
+	using namespace EscapeLicense;
+	LicenseService& lic = LicenseService::Instance();
+	(void)lic.CheckAtStartup(); // 载入本地许可证 + 离线校验（填充 ID 与离线有效期）
+	std::wstring id, expiry, ttl;
+	lic.GetLicenseInfo(id, expiry, ttl);
+	SetDlgItemText(hPage, IDC_LICENSE_ID, id.empty() ? L"(未激活)" : id.c_str());
+	SetDlgItemText(hPage, IDC_LICENSE_EXPIRY, expiry.empty() ? L"(需联网获取)" : expiry.c_str());
+	SetDlgItemText(hPage, IDC_LICENSE_TTL, ttl.empty() ? L"(未知)" : ttl.c_str());
+	SetDlgItemText(hPage, IDC_LICENSE_FINGERPRINT, lic.GetMachineFingerprint().c_str());
+}
 INT_PTR CALLBACK SettingsDlgFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message)
@@ -57,6 +70,9 @@ INT_PTR CALLBACK SettingsDlgFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
 			case 1:
 				ShowWindow(hTabDebug, SW_HIDE);
 				break;
+			case 2:
+				ShowWindow(hTabLicense, SW_HIDE);
+				break;
 			}
 			break;
 		}
@@ -68,6 +84,9 @@ INT_PTR CALLBACK SettingsDlgFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
 				break;
 			case 1:
 				ShowWindow(hTabDebug, SW_SHOW);
+				break;
+			case 2:
+				ShowWindow(hTabLicense, SW_SHOW);
 				break;
 			}
 			break;
@@ -101,6 +120,32 @@ INT_PTR CALLBACK SettingsDlgPageFunc(HWND hDlg, UINT message, WPARAM wParam, LPA
 		return (INT_PTR)(HBRUSH)GetStockObject(WHITE_BRUSH);
 	}
 	case WM_COMMAND: {
+		if (LOWORD(wParam) == IDC_BTN_LICENSE_DEACTIVATE) {
+			using namespace EscapeLicense;
+			LicenseService& lic = LicenseService::Instance();
+			if (MessageBox(hDlg, L"确定解除本机绑定？解除后需重新激活。", L"Escape - 解除绑定", MB_ICONQUESTION | MB_YESNO) != IDYES)
+				return TRUE;
+			Status rs = lic.Deactivate();
+			MessageBox(hDlg, lic.Describe(rs).c_str(), L"Escape - 授权", MB_ICONINFORMATION | MB_OK);
+			RefreshLicensePage(hDlg);
+			return TRUE;
+		}
+		if (LOWORD(wParam) == IDC_BTN_LICENSE_COPY) {
+			WCHAR buf[256] = { 0 };
+			GetDlgItemText(hDlg, IDC_LICENSE_FINGERPRINT, buf, 255);
+			if (buf[0] && OpenClipboard(hDlg)) {
+				EmptyClipboard();
+				size_t bytes = (lstrlenW(buf) + 1) * sizeof(WCHAR);
+				HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, bytes);
+				if (hMem) {
+					lstrcpyW((LPWSTR)GlobalLock(hMem), buf);
+					GlobalUnlock(hMem);
+					SetClipboardData(CF_UNICODETEXT, hMem);
+				}
+				CloseClipboard();
+			}
+			return TRUE;
+		}
 		if (LOWORD(wParam) == IDC_CHECK_INI_11) {
 			if (IsDlgButtonChecked(hDlg, IDC_CHECK_INI_11)) {
 				EnableWindow(GetDlgItem(hDlg, IDC_CHECK_INI_12), FALSE);
@@ -233,18 +278,21 @@ void InitSettings(HWND hDlg) {
 	std::wstring *setInjectMode = currentSettings->GetSettingStrPtr(L"InjectMode", L"RemoteThread");
 	SendMessage(cbInjectMode, CB_SELECTSTRING, -1, (LPARAM)(*setInjectMode).c_str());
 	FreeStringPtr(setInjectMode);
+	RefreshLicensePage(hTabLicense);
 }
 void InitTab(HWND hDlg) {
 
 	hTab = GetDlgItem(hDlg, IDC_TAB_SETTINGS);
 	hTabMore = CreateDialog(currentApp->GetInstance(), MAKEINTRESOURCE(IDD_SETTINGS_MORE), hTab, SettingsDlgPageFunc);
 	hTabDebug = CreateDialog(currentApp->GetInstance(), MAKEINTRESOURCE(IDD_SETTINGS_DEBUG), hTab, SettingsDlgPageFunc);
+	hTabLicense = CreateDialog(currentApp->GetInstance(), MAKEINTRESOURCE(IDD_SETTINGS_LICENSE), hTab, SettingsDlgPageFunc);
 
 	RECT rc;
 	GetClientRect(hTab, &rc);
 
 	MoveWindow(hTabMore, rc.left + 1, rc.top + 23, rc.right - rc.left - 6, rc.bottom - rc.top - 2 - 23, FALSE);
 	MoveWindow(hTabDebug, rc.left + 1, rc.top + 23, rc.right - rc.left - 6, rc.bottom - rc.top - 2 - 23, FALSE);
+	MoveWindow(hTabLicense, rc.left + 1, rc.top + 23, rc.right - rc.left - 6, rc.bottom - rc.top - 2 - 23, FALSE);
 	ShowWindow(hTabMore, SW_SHOW);
 
 	TC_ITEM tie;
@@ -253,5 +301,7 @@ void InitTab(HWND hDlg) {
 	TabCtrl_InsertItem(hTab, 0, &tie);
 	tie.pszText = (LPWSTR)L"调试配置";
 	TabCtrl_InsertItem(hTab, 1, &tie);
+	tie.pszText = (LPWSTR)L"授权";
+	TabCtrl_InsertItem(hTab, 2, &tie);
 }
 

@@ -484,3 +484,145 @@ cmake --build build-x86-mt --config Release
 
 > 对 M1 的影响：**没有**（我们的构建是 `-DKEYGENSDK_BUILD_TESTS=OFF`）。但建议先把上面那 5 行声明补上，
 > 否则 SDK 自己的 C API 测试等于没跑过。
+
+### 12.8 v1.0.4 复核（2026-11-29，HEAD `c1ea870`）
+
+v1.0.4 有三个提交：`57cf5ef`（功能）、`f6bbd52`（排查 CI 卡住）、`c1ea870`（修 UTF-8 严格校验）。
+
+**产品级缺口全补上了**，正好对应 12.2/12.4 里我列的三项：
+
+| 缺口 | v1.0.4 补的东西 |
+|---|---|
+| 拿不到机器指纹 | `KeygenSDK_MachineFingerprint(char* out, size_t size)`（C）/ `MachineIdentity::fingerprint` 暴露 |
+| 不能导入/导出机器文件 | `KeygenSDK_Client_ExportMachineFile`（两段式：先传 `NULL` 查长度）/ `ImportMachineFile` |
+| 没有 license 元信息 | `KeygenSDK_LicenseInfo { license_id[128]; expiry[64] }` + `KeygenSDK_Client_GetLicenseInfo`；C++ 侧 `licenseId()` / `licenseExpiry()` |
+
+其它变化：
+
+* `tests/test_client.cpp` 补了 9 个 `testCApi*` 声明（**我 12.7 报的编译错误已修**），并新增 `testImportMachineFile`、导出/导入/指纹/信息测试。
+* `KEYGENSDK_BUILD_C_API` 默认改为 **ON**；C 示例挪到 `KEYGENSDK_BUILD_C_API_EXAMPLE`（默认 OFF）→ 默认构建不再需要 C 编译器。
+* `utf8ToPath()` 改用 `MB_ERR_INVALID_CHARS`，非法 UTF-8 现在真的会让 `Create` 失败（此前 `flags=0` 会把非法字节替换成 U+FFFD，转换「成功」）。同时改成 `wide(size)` + `resize(size-1)` 并校验第二次调用返回值——正好是我 12.4 建议的写法。
+* `copyMessage` 泛化成 `copyString(dst, dstSize, src)`，机器指纹/许可证信息复用同一套截断逻辑。
+
+**仍需注意的三个语义坑（不是 bug，但会影响 Escape 的实现）：**
+
+| 坑 | 说明 | 对策 |
+|---|---|---|
+| `licenseExpiry()` 只有 `verifyOffline()` 成功后才非空 | 激活（`activate`）或导入机器文件后它是空串，测试里也这么断言（激活后 `licenseExpiry().empty()`） | 激活成功后**再调一次** `verifyOffline()` 再刷新 UI；或 UI 上不显示「有效期」直到首次离线校验通过 |
+| `ExportMachineFile` 返回 `0` 同时表示「出错」和「还没检出机器文件」 | 没有错误码通道 | 调用方把 `0` 当「无文件」处理即可，别当错误弹窗 |
+| `ImportMachineFile` **要求已有本地许可证状态** | 它只是把机器文件写回本地 DPAPI 状态，`verifyOffline` 还会校验机器指纹一致 → 只能用于**同一台机器**的备份/恢复 | 见下：机房离线激活还需要一个能「自举」的入口 |
+
+**结论：跨机器离线激活仍然做不了。** 机器文件里的指纹是「在线激活那台机器」的 MachineGuid 派生值，
+`importMachineFile` 又要求本地已有 `licenseKey/licenseId/machineId/fingerprint`，所以在一台从未联网的机器上，
+拿到「别人帮我签发好的机器文件」也导不进去。
+
+如果「机房无网激活」是刚需，SDK 还需要一个自举 API，形如：
+
+```cpp
+Result activateOffline(const std::string& licenseKey, const std::string& machineFile);
+```
+
+流程会是：用户在离线机器上点「离线激活」→ 界面显示本机指纹（`KeygenSDK_MachineFingerprint`）→ 把指纹发给你 →
+你在后台用 Keygen API 以该指纹建机器并 checkout 机器文件 → 用户把文件贴回客户端 →
+`activateOffline(licenseKey, machineFile)` 写入本地状态并 `verifyOffline()` 通过。
+（这需要 SDK 能从机器文件 payload 里取出 `licenseId` / `machineId`，目前 `importMachineFile` 不解析这些。）
+
+### 12.9 更新后的 M1 构建命令（v1.0.4）
+
+C API 默认已 ON，命令可以简化；`-DKEYGENSDK_BUILD_C_API_EXAMPLE=OFF` 是默认值，写出来只是为了明确：
+
+```powershell
+cmake -S . -B build-x86-mt -G "Visual Studio 18 2026" -A Win32 -T v142 `
+      -DVCPKG_TARGET_TRIPLET=x86-windows-static `
+      -DCMAKE_MSVC_RUNTIME_LIBRARY='MultiThreaded$<$<CONFIG:Debug>:Debug>' `
+      -DKEYGENSDK_BUILD_C_API_EXAMPLE=OFF `
+      -DKEYGENSDK_BUILD_TESTS=OFF -DKEYGENSDK_BUILD_EXAMPLE=OFF
+cmake --build build-x86-mt --config Release
+```
+
+### 12.10 M1 已验证（2026-11-29）
+
+在本机用 v1.0.4（HEAD `c1ea870`）+ VS18 的 **v142 工具集（x86）** + **`/MT`** 完成了 M1 冒烟：
+
+* 构建：`KeygenSDK.lib`（Release/x86/`/MT`）+ `KeygenSDKSmoke.exe` 全部编译通过；
+* 依赖来自现有的 `build-vs-x86\vcpkg_installed\x86-windows`（**动态** triplet），`libcurl.dll / libcrypto-3.dll / z.dll` 由 vcpkg 工具链自动拷贝到 exe 目录；
+* 冒烟全绿（21 项断言，`SMOKE OK`）：NULL 配置、非法 UTF-8 路径 → `INVALID_CONFIGURATION`；中文路径 → 创建成功；机器指纹非空；`loadLocalLicense` 无状态；`verifyOffline` → `OFFLINE_DATA_MISSING`；`exportMachineFile` → 0；license 信息为空；`validateOnline("")` → `INVALID_LICENSE`；错误码映射。
+
+**结论**：x86 + `/MT` + C API「能不能链起来、能不能跑」这条唯一不确定的链路，已经确认 OK。
+
+**尚未验证**：`x86-windows-static` 的单 exe 静态打包。它需要 vcpkg 重新下载 openssl/curl 源码并做静态编译，
+本次沙箱里 `curl.exe` 的 schannel 拿不到 TLS 凭据（`SEC_E_NO_CREDENTIALS`）下不了源码，所以用了现成的动态依赖来跑冒烟。
+这一步是纯打包问题（不是代码风险），后续在有网环境或由你本机执行
+`vcpkg install curl[schannel]:x86-windows-static openssl:x86-windows-static nlohmann-json:x86-windows-static` 即可。
+
+产物与脚本（可复用/复查）：
+
+* 构建脚本：[`build/m1-build.ps1`](../../build/m1-build.ps1)
+* 冒烟源码：`build/KeygenSDKSmoke/smoke.cpp`（含 CMakeLists）
+* SDK 源码副本：`third_party/KeygenSDK-src`（v1.0.4）
+* 产物：`build/keygensdk-m1/Release/KeygenSDKSmoke.exe` + 3 个 DLL + `keygen-sdk-build/Release/KeygenSDK.lib`
+
+### 12.11 真实 key 联调发现：strict 许可需要 fingerprint scope（2026-11-30）
+
+用你给的订阅 key + `https://license.staredium.online` 做了真实联调，**发现 SDK 有个必须修的坑**：
+
+**你的许可**（从 validate-key 响应里读到的）：
+
+* 订阅：policy `duration = 2629746s` ≈ 30.4 天（月付），license 当前 `expiry = 2026-12-30`，`status = ACTIVE`
+* `strict = true`（要求机器绑定）、`maxMachines = 1`、`requireHeartbeat/requireCheckIn = false`
+
+**根因**：`strict` 许可的 `validate-key` 必须带 `meta.scope.fingerprint`；SDK 原版不发 scope：
+
+| validate-key 请求 | 服务器返回 |
+|---|---|
+| 不带 scope（SDK 原版） | `FINGERPRINT_SCOPE_REQUIRED`（SDK 映射成 `invalid_license`） |
+| 带 scope（本机指纹，未激活） | `NO_MACHINE`（SDK 也映射成 `invalid_license`，`activate()` 第一步就失败） |
+
+**修复（`src/Client.cpp` 四处，已在工作区副本验证）**：
+
+1. `validateLicense()` 增加 `fingerprint` 参数，请求体加 `meta.scope.fingerprint`；
+2. `NO_MACHINE` 视为「许可有效、需激活」的成功态（不是错误）；
+3. `mapValidationCode()` 补 `FINGERPRINT_SCOPE_REQUIRED` / `FINGERPRINT_SCOPE_MISMATCH` 映射；
+4. `validateOnline` / `activate` 先算指纹并传入。
+
+**验证结果**（`KeygenSDKActcheck.exe` 跑真实服务器）：
+
+```
+activate:   ok=1 err=none  msg=Machine activation succeeded.
+hasLocalLicense=1
+licenseId=5260220b-37db-4854-b546-7fce28ce0f43
+exportMachineFile required=3722
+deactivate: ok=1 err=none  msg=Machine deactivation succeeded.
+```
+
+→ 机器创建 + 机器文件 checkout + DPAPI 落盘 + 停用清理，全链路 OK（测试后已 deactivate，机器槽位已释放）。
+
+**还差一个关键输入：`accountPublicKey`（Ed25519 公钥 hex）**。`verifyOffline()` 离线校验机器文件必须用它；
+没有它，离线「校验订阅是否到期」跑不起来。请在 Keygen 后台 Account 设置里找到该 hex 发我。
+
+**订阅离线校验的边界（设计上要知道）**：离线时 SDK 只能校验**机器文件 TTL**（`meta.expiry`），
+看不到 license 的实时到期（2026-12-30）。也就是说用户断网后最多用到机器文件 TTL 到期为止。
+若要求「订阅一到期就立刻停用」，需要把机器文件 TTL 设短 + 定期联网 re-check（Keygen 的 `requireCheckIn`/心跳），
+或在 Escape 里自己做「每 N 天强制联网复核」。这个要在 M2 定下来。
+
+### 12.12 v1.0.5(1.1.0) + 离线链路验证通过（2026-12-01）
+
+SDK v1.0.5 已合入全部 P0/P1/P2 修复（fingerprint scope、licenseExpiry 拆分、out_error 重置、1.1.0+兼容宏、
+ExportMachineFile 出参、GetLocalLicensePath、/UNDEBUG+TIMEOUT、/utf-8、what() 转 UTF-8）。本地仓库 HEAD = `e9064bb`。
+
+用真实 key + `accountPublicKey=6fd9350f…3804` 重跑完整链路（`KeygenSDKActcheck2.exe`），**全通**：
+
+```
+[1] activate:   ok   licenseId=5260220b-…   expiry(license)=2026-12-30T05:30:39.174Z
+[2] 重开进程 loadLocalLicense: ok  hasLocal=1
+[3] verifyOffline(公钥): ok   machine_file_expiry=2027-01-01T06:01:39.849Z
+[4] deactivate: ok
+```
+
+结论：
+
+* 严格许可的在线激活 ✅、DPAPI 落盘/恢复 ✅、**离线 Ed25519+AES-GCM 校验 ✅**、停用清理 ✅。
+* `licenseExpiry()` 是「许可证真实到期」（在线才有值，重启后为空）；`machineFileExpiry()` 是「机器文件 TTL」（离线校验后才有值）。
+* 本许可的离线窗口 ≈ 1 个月（TTL 到 2027-01-01），与月付周期对齐——订阅到期后，用户断网最多还能用这一个 TTL 周期，符合预期。
+
+→ SDK 侧已彻底就绪，可以正式进入 M2（Escape 集成）。
