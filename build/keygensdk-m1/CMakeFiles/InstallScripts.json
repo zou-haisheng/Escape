@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"D:/Project/Escape/build/keygensdk-m1/cmake_install.cmake",
-		"D:/Project/Escape/build/keygensdk-m1/keygen-sdk-build/cmake_install.cmake"
-	],
-	"Parallel" : false
-}
