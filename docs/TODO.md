@@ -32,6 +32,7 @@
 
 ## 授权改造收尾（可选，不阻塞功能）
 
+- ⬜ **两张版本图片需更新**：`EscapeUI/res/version-text.png`（327×27 版本文字条）+ `VERSION-DETAIL.png`，里面可能画了旧版本号，需按新设计稿重做（用户提供原稿后处理）。
 - ⬜ 边界回归：换机超限 / 时钟回拨 / 离线过期 / 便携模式 / 更新器链路。
 - ⬜ Debug 配置：需要一份 `/MTd` 的 KeygenSDK.lib（目前只接好 Release `/MT`）。
 - ✅ 单 exe 静态打包：已用 OpenSSL 3.6.4 源码（VC-WIN32 `no-shared`，v142 工具集）编出静态 `libcrypto.lib`（`build\openssl-static`）+ 静态 `KeygenSDK.lib`（`build\keygensdk-static`），`Release\Escape.exe` 已无 `libcrypto-3.dll` 依赖（dumpbin 验证，仅系统 DLL）。

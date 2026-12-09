@@ -15,7 +15,6 @@
 #include "../Escape/SysHlp.h"
 #include "../Escape/MD5Utils.h"
 #include "../Escape/PathHelper.h"
-#include "../EscapeUpdater/EscapeUpdater.h"
 
 using namespace std;
 
@@ -154,6 +153,14 @@ sciter::value MainWindow::docunmentComplete()
 		if (licenseEd) {
 			licenseEd.set_text(EscapeLicense::LicenseService::Instance().IsPro() ? L"授权版本：Pro 版" : L"授权版本：基础版");
 		}
+	}
+	{
+		std::wstring ver;
+		for (const char* p = CURRENT_VERSION; p && *p; ++p) ver += (wchar_t)(unsigned char)*p;
+		sciter::dom::element v = root.get_element_by_id(L"version_about");
+		if (v) v.set_text((std::wstring(L"V.") + ver).c_str());
+		sciter::dom::element vt = root.get_element_by_id(L"version_tooltip");
+		if (vt) vt.set_text((std::wstring(L"V") + ver).c_str());
 	}
 	
 	check_band_op = root.get_element_by_id(L"check_band_op");

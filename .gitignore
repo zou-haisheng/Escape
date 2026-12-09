@@ -1,24 +1,82 @@
-/.vs/
-/Debug/
-/Release/JiYuTrainer.ini
-*.lib
-*.pdb
-*.idb
-*.lnk
-*.iobj
-*.ipdb
-*..lastbuildstate
-*.ilk
-*.exp
-*.tlog
-*.pdb
-*.obj
-*.idb
-*.pch
-*.log
-*.dll
+# ==============================
+# Build directories
+# ==============================
+build/
+build-*/
+cmake-build-*/
+out/
+[Bb]uild/
+[Bb]uild-*/
+
+# ==============================
+# CMake generated files
+# ==============================
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+
+# ==============================
+# Visual Studio
+# ==============================
+.vs/
+Debug/
+Release/JiYuTrainer.ini
 *.ini
 *.bat
 *.enc
 *.recipe
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+ipch/
+
+# ==============================
+# Compiled binaries and libraries
+# ==============================
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.lib
+*.exp
+*.dll
+*.exe
+*.so
+*.dylib
+*.a
+*.lnk
+*.iobj
+*.ipdb
+
+# ==============================
+# vcpkg
+# ==============================
+/vcpkg_installed/
+
+# ==============================
+# Logs and temporary files
+# ==============================
+*.log
+*..lastbuildstate
+*.tlog
+*.tmp
+*.bak
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+
+
+
+
 

@@ -1,0 +1,10 @@
+{
+  "name": "escape",
+  "version-string": "1.0.1",
+  "description": "Escape",
+  "dependencies": [
+    "keygensdk",
+    "openssl",
+    "nlohmann-json"
+  ]
+}

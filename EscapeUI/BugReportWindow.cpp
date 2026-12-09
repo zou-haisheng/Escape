@@ -4,7 +4,7 @@
 #include "../Escape/AppPublic.h"
 #include "../Escape/StringHlp.h"
 #include "../Escape/SysHlp.h"
-#include "../EscapeUpdater/EscapeUpdater.h"
+#include <Wininet.h>
 
 extern JTApp* currentApp;
 
@@ -54,7 +54,7 @@ INT_PTR CALLBACK BugReportDlgFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM
 		switch (wParam)
 		{
 		case IDOK: {
-			if (JUpdater_CheckInternet()) {
+			if (InternetGetConnectedState(NULL, 0)) {
 				Sleep(2000);
 				MessageBox(hDlg, L"您的错误报告已成功提交，感谢您的支持！", L"Escape", MB_ICONINFORMATION);
 				EndDialog(hDlg, LOWORD(wParam));

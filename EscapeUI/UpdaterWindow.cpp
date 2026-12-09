@@ -2,7 +2,6 @@
 #include "UpdaterWindow.h"
 #include "MainWindow.h"
 #include "resource.h"
-#include "../EscapeUpdater/EscapeUpdater.h"
 #include "../Escape/License/EscapeUpdate.h"
 #include "../Escape/TrainerWorker.h"
 #include "../Escape/SysHlp.h"

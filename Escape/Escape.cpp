@@ -106,7 +106,7 @@ EXPORT_CFUNC(void*) GetSciterAPI()
 }
 EXPORT_CFUNC(VOID) ShowAppStartupFail(int rs) {
 	if (rs == APP_FAIL_SYSTEM_NOT_SUPPORT)
-		MessageBox(NULL, L"运行本程序最低要求 Windows XP，请使用更高版本的系统", L"Escape - 错误", MB_ICONERROR);
+		MessageBox(NULL, L"运行本程序最低要求 Windows 7，请使用更高版本的系统", L"Escape - 错误", MB_ICONERROR);
 	else if (rs == APP_FAIL_ALEDAY_RUN)
 		MessageBox(0, L"已经有一个程序正在运行，同时只能运行一个实例，请关闭之前那个", L"Escape - 错误", MB_ICONERROR);
 	else if (rs == APP_FAIL_PIRACY_VERSION)
